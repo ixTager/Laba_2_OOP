@@ -39,6 +39,8 @@ public class Station implements Iterable<Module> {
     }
 
     public Module findById(int id) {
+        if (id < 0 || id >= this.modules.size())
+            throw new IllegalArgumentException("id is out of range");
         for (Module module : modules) {
             if (module.getId() == id) return module;
         }
@@ -46,22 +48,26 @@ public class Station implements Iterable<Module> {
     }
 
     public void addModule(Module module) {
-        if (modules.size() >= maxModules) throw new IllegalArgumentException("Maximum number of modules exceeded");
+        if (modules.size() >= maxModules)
+            throw new IllegalArgumentException("Maximum number of modules exceeded");
         modules.add(module);
     }
 
     public void removeByIndex(int index) {
-        if (index < 0 || index >= modules.size()) {
-            System.out.println("Invalid index!");
-            return;
-        }
+        if (index < 0 || index >= modules.size())
+            throw new IllegalArgumentException("index is out of range");
         modules.remove(index);
     }
 
     public void removeById(int id) {
-        Module foundedModule = findById(id);
-        if (foundedModule != null) {
-            modules.remove(foundedModule);
+        try{
+            Module foundedModule = findById(id);
+            if (foundedModule != null) {
+                modules.remove(foundedModule);
+            }
+        }
+        catch (IndexOutOfBoundsException e){
+            throw new IllegalArgumentException("Index is out of range");
         }
     }
 
