@@ -16,7 +16,7 @@ public class StandardModuleFactory implements  ModuleFactory {
         return new SolarModule();
     }
 
-    public ResearchModule createResearchModule() {
+    public ResearchModule createResearchModule(String biologyLab) {
         return new BiologyLab();
     }
 }

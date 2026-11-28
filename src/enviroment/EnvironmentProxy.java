@@ -24,15 +24,20 @@ public class EnvironmentProxy implements Environment {
 
     @Override
     public boolean allows(Module module, EnvironmentAction action) {
+        if (module == null || action == null) return false;
+
         return environment.allows(module, action);
     }
 
     @Override
     public void applyEffect(Module module, long tick) {
-        if (module == null || !allows(module, EnvironmentAction.APPLY_EFFECT)) {
-            System.out.println("Module " + module.getName() + " does not allow EFFECT");
+        if (module == null)
+            throw new IllegalArgumentException("Module cannot be null");
+        if (!(allows(module, EnvironmentAction.APPLY_EFFECT))) {
+            System.out.println("Environment effect denied for module " + module.getId());
             return;
         }
+
         environment.applyEffect(module, tick);
     }
 

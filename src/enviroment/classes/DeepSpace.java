@@ -3,11 +3,21 @@ package enviroment.classes;
 import enviroment.Environment;
 import enviroment.EnvironmentAction;
 import module.Module;
+import module.types.energyRelated.EnergyModule;
+import module.types.research.ResearchModule;
+import module.types.residential.ResidentialModule;
+import strategy.InteractionStrategy;
+import strategy.impl.EnergyStrategy;
+import strategy.impl.ResearchStrategy;
+import strategy.impl.ResidentialStrategy;
 
 public class DeepSpace implements Environment {
     private static final double CONSUMPTION_MULTIPLIER = 1.5;
     private static final int DAMAGE_INTERVAL = 3;
-    private static final int DAMAGE_AMOUNT = 1;
+
+    private final InteractionStrategy residentialStrategy = new ResidentialStrategy();
+    private final InteractionStrategy energyStrategy = new EnergyStrategy();
+    private final InteractionStrategy researchStrategy = new ResearchStrategy();
 
     @Override
     public String getName() {
@@ -21,6 +31,22 @@ public class DeepSpace implements Environment {
         }
 
         return CONSUMPTION_MULTIPLIER;
+    }
+
+    public InteractionStrategy getStrategy(Module module) {
+        if (module instanceof ResidentialModule) {
+            return residentialStrategy;
+        }
+
+        else if (module instanceof EnergyModule) {
+            return energyStrategy;
+        }
+
+        else if (module instanceof ResearchModule) {
+            return researchStrategy;
+        }
+
+        else throw new IllegalArgumentException("Unknown module type");
     }
 
     @Override
@@ -39,7 +65,7 @@ public class DeepSpace implements Environment {
         }
 
         if (tick > 0 && tick % DAMAGE_INTERVAL == 0) {
-            module.takeDamage(DAMAGE_AMOUNT);
+            getStrategy(module).apply(module);
         }
     }
 }

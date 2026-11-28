@@ -1,4 +1,7 @@
 import command.CommandCenter;
+import enviroment.EnvironmentAction;
+import enviroment.EnvironmentProxy;
+import enviroment.classes.AsteroidField;
 import module.events.ModuleEvent;
 import module.events.ModuleEventType;
 import station.Station;
@@ -21,11 +24,11 @@ public class Test {
 
         station.addModule(standardFactory.createResidentialModule());
         station.addModule(standardFactory.createEnergyModule());
-        station.addModule(standardFactory.createResearchModule());
+        station.addModule(standardFactory.createResearchModule("BiologyLab"));
 
         station.addModule(advancedFactory.createResidentialModule());
         station.addModule(advancedFactory.createEnergyModule());
-        station.addModule(advancedFactory.createResearchModule());
+        station.addModule(advancedFactory.createResearchModule("BiologyLab"));
 
         System.out.println("Модули станции:");
 
@@ -52,7 +55,7 @@ public class Test {
         ModuleFactory factory = new StandardModuleFactory();
 
         original.addModule(factory.createEnergyModule());
-        original.addModule(factory.createResearchModule());
+        original.addModule(factory.createResearchModule("BiologyLab"));
 
         Station copy = new Station(original);
 
@@ -80,7 +83,7 @@ public class Test {
         ModuleFactory factory = new StandardModuleFactory();
 
         source.addModule(factory.createEnergyModule());
-        source.addModule(factory.createResearchModule());
+        source.addModule(factory.createResearchModule("BiologyLab"));
 
         Module moduleBeforeTransfer = source.getIterator().next();
 
@@ -101,7 +104,7 @@ public class Test {
 
         station.addModule(standardFactory.createEnergyModule());
         station.addModule(advancedFactory.createEnergyModule());
-        station.addModule(standardFactory.createResearchModule());
+        station.addModule(standardFactory.createResearchModule("BiologyLab"));
 
         System.out.println("Исходный список:");
         printModules(station);
@@ -131,7 +134,7 @@ public class Test {
         ModuleFactory factory = new StandardModuleFactory();
 
         Module first = factory.createEnergyModule();
-        Module second = factory.createResearchModule();
+        Module second = factory.createResearchModule("BiologyLab");
 
         station.addModule(first);
         station.addModule(second);
@@ -142,7 +145,7 @@ public class Test {
 
         try {
             station.addModule(factory.createEnergyModule());
-            station.addModule(factory.createResearchModule());
+            station.addModule(factory.createResearchModule("BiologyLab"));
             station.addModule(factory.createResidentialModule());
 
             System.out.println("Ошибка: вместимость не ограничена!");
@@ -163,7 +166,7 @@ public class Test {
         ModuleFactory factory = new StandardModuleFactory();
 
         station.addModule(factory.createEnergyModule());
-        station.addModule(factory.createResearchModule());
+        station.addModule(factory.createResearchModule("BiologyLab"));
 
         var iterator1 = station.getIterator();
         var iterator2 = station.getIterator();
@@ -200,6 +203,37 @@ public class Test {
         );
     }
 
+    public void proxyTest() {
+        System.out.println("\n===== Проверка EnvironmentProxy =====");
+
+        Station station = new Station(5);
+        ModuleFactory factory = new StandardModuleFactory();
+
+        Module researchModule = factory.createResearchModule("BiologyLab");
+
+        CommandCenter center = new CommandCenter(station);
+        center.add(researchModule);
+
+        center.setEnvironmentProxy(
+                new EnvironmentProxy(new AsteroidField())
+        );
+
+        System.out.println(
+                "Исследование разрешено: " +
+                        center.isActionAllowed(researchModule, EnvironmentAction.RESEARCH)
+        );
+
+        System.out.println(
+                "Передача энергии разрешена: " +
+                        center.isActionAllowed(researchModule, EnvironmentAction.ENERGY_TRANSFER)
+        );
+
+        System.out.println(
+                "Ремонт разрешён: " +
+                        center.isActionAllowed(researchModule, EnvironmentAction.REPAIR)
+        );
+    }
+
     private void printModules(Station station) {
         var iterator = station.getIterator();
 
@@ -233,5 +267,6 @@ public class Test {
 
         test.iteratorTest();
         test.observerTest();
+        test.proxyTest();
     }
 }

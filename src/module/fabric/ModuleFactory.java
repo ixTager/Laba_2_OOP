@@ -7,5 +7,5 @@ import module.types.residential.ResidentialModule;
 public interface ModuleFactory {
     ResidentialModule createResidentialModule();
     EnergyModule createEnergyModule();
-    ResearchModule createResearchModule();
+    ResearchModule createResearchModule(String biologyLab);
 }

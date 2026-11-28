@@ -17,7 +17,7 @@ public class AdvancedModuleFactory implements  ModuleFactory {
         return new ReactorModule();
     }
 
-    public ResearchModule createResearchModule() {
+    public ResearchModule createResearchModule(String biologyLab) {
         return new PhysicsLab();
     }
 }

@@ -1,7 +1,7 @@
 package module;
 
-import module.events.IObservable;
-import module.events.IObserver;
+import module.events.Observable;
+import module.events.Observer;
 import module.events.ModuleEvent;
 import module.events.ModuleEventType;
 import module.moduleData.Capacity;
@@ -11,7 +11,7 @@ import module.moduleData.EnergyConsumption;
 import java.util.ArrayList;
 import java.util.List;
 
-public abstract class Module implements IObservable {
+public abstract class Module implements Observable {
     private int id;
     private String name;
     private int efficiency;
@@ -19,7 +19,7 @@ public abstract class Module implements IObservable {
     private Durability durability;
     private EnergyConsumption energyConsumption;
     private Capacity capacity;
-    private final List<IObserver> observers = new ArrayList<>();
+    private final List<Observer> observers = new ArrayList<>();
 
     private static int nextId = 0;
 
@@ -138,20 +138,20 @@ public abstract class Module implements IObservable {
     }
 
     @Override
-    public void subscribe(IObserver observer) {
+    public void subscribe(Observer observer) {
         if (observer != null && !observers.contains(observer)) {
             observers.add(observer);
         }
     }
 
     @Override
-    public void unsubscribe(IObserver observer) {
+    public void unsubscribe(Observer observer) {
         observers.remove(observer);
     }
 
     @Override
     public void notifyObservers(ModuleEvent event) {
-        for (IObserver observer : new ArrayList<>(observers)) {
+        for (Observer observer : new ArrayList<>(observers)) {
             observer.onModuleEvent(event);
         }
     }

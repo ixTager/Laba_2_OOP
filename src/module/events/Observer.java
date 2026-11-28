@@ -1,5 +1,5 @@
 package module.events;
 
-public interface IObserver {
+public interface Observer {
     void onModuleEvent(ModuleEvent event);
 }

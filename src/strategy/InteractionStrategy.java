@@ -2,6 +2,6 @@ package strategy;
 
 import module.Module;
 
-public interface IInteractionStrategy {
+public interface InteractionStrategy {
     void apply(Module module);
 }
