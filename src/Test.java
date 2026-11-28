@@ -1,3 +1,6 @@
+import command.CommandCenter;
+import module.events.ModuleEvent;
+import module.events.ModuleEventType;
 import station.Station;
 import module.Module;
 import module.ModuleState;
@@ -151,6 +154,52 @@ public class Test {
         }
     }
 
+    // Iterator Test
+    public void iteratorTest() {
+        System.out.println("\n===== Проверка итераторов =====");
+
+        Station station = new Station(3);
+
+        ModuleFactory factory = new StandardModuleFactory();
+
+        station.addModule(factory.createEnergyModule());
+        station.addModule(factory.createResearchModule());
+
+        var iterator1 = station.getIterator();
+        var iterator2 = station.getIterator();
+
+        Module first = iterator1.next();
+        Module second = iterator2.next();
+
+        System.out.println("Первый итератор: " + first.getId());
+        System.out.println("Второй итератор: " + second.getId());
+
+        System.out.println(
+                "Итераторы независимы: " +
+                        (first.getId() == second.getId())
+        );
+    }
+
+    // Observer test
+    public void observerTest() {
+        System.out.println("\n===== Проверка Observer =====");
+
+        Station station = new Station(3);
+
+        ModuleFactory factory = new StandardModuleFactory();
+
+        Module module = factory.createEnergyModule();
+        station.addModule(module);
+
+        CommandCenter center = new CommandCenter(station);
+
+        center.subscribeToModules();
+
+        module.notifyObservers(
+                new ModuleEvent(ModuleEventType.ACTIVATED, module.getId(), 0)
+        );
+    }
+
     private void printModules(Station station) {
         var iterator = station.getIterator();
 
@@ -168,11 +217,21 @@ public class Test {
 
     public static void main(String[] args) {
         Test test = new Test();
+        Station emptyStation = new Station(5);
+
+        for (Module module : emptyStation) {
+            System.out.println(module.getName());
+        }
+
+        System.out.println("Empty station checked");
 
         test.firstScript();
         test.secondScript();
         test.thirdScript();
         test.fourthScript();
         test.fifthScript();
+
+        test.iteratorTest();
+        test.observerTest();
     }
 }

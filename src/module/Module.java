@@ -1,10 +1,17 @@
 package module;
 
+import module.events.IObservable;
+import module.events.IObserver;
+import module.events.ModuleEvent;
+import module.events.ModuleEventType;
 import module.moduleData.Capacity;
 import module.moduleData.Durability;
 import module.moduleData.EnergyConsumption;
 
-public abstract class Module {
+import java.util.ArrayList;
+import java.util.List;
+
+public abstract class Module implements IObservable {
     private int id;
     private String name;
     private int efficiency;
@@ -12,6 +19,7 @@ public abstract class Module {
     private Durability durability;
     private EnergyConsumption energyConsumption;
     private Capacity capacity;
+    private final List<IObserver> observers = new ArrayList<>();
 
     private static int nextId = 0;
 
@@ -88,15 +96,63 @@ public abstract class Module {
     public abstract String getType();
 
     public void activate() {
-        this.state = ModuleState.ON;
+        if (this.state != ModuleState.ON) {
+            this.state = ModuleState.ON;
+            emitEvent(ModuleEventType.ACTIVATED, 0);
+        }
     }
 
     public void deactivate() {
-        this.state = ModuleState.OFF;
+        if (this.state != ModuleState.OFF) {
+            this.state = ModuleState.OFF;
+        }
+    }
+
+    public void takeDamage(int amount) {
+        if (amount < 0) {
+            throw new IllegalArgumentException("Damage cannot be negative");
+        }
+
+        if (amount == 0 || durability.getValue() == 0) {
+            return;
+        }
+
+        int actualDamage = Math.min(amount, durability.getValue());
+
+        durability.decrease(actualDamage);
+        emitEvent(ModuleEventType.DAMAGED, actualDamage);
+
+        if (durability.getValue() == 0) {
+            emitEvent(ModuleEventType.DESTROYED, actualDamage);
+        }
     }
 
     public void setState(ModuleState state) {
         if (state == null) throw new IllegalArgumentException("ModuleState cannot be null");
         this.state = state;
+    }
+
+    protected void emitEvent(ModuleEventType type, int damage) {
+        ModuleEvent event = new ModuleEvent(type, this.getId(), damage);
+        notifyObservers(event);
+    }
+
+    @Override
+    public void subscribe(IObserver observer) {
+        if (observer != null && !observers.contains(observer)) {
+            observers.add(observer);
+        }
+    }
+
+    @Override
+    public void unsubscribe(IObserver observer) {
+        observers.remove(observer);
+    }
+
+    @Override
+    public void notifyObservers(ModuleEvent event) {
+        for (IObserver observer : new ArrayList<>(observers)) {
+            observer.onModuleEvent(event);
+        }
     }
 }

@@ -21,22 +21,35 @@ public class Durability {
         return value;
     }
 
+    public int getMaxDurability() {
+        return maxDurability;
+    }
+
     public void setValue(int durability) {
-        if (durability > maxDurability) throw new IllegalArgumentException("Durability cannot be greater than maxDurability");
-        else if (durability < 0) throw new IllegalArgumentException("Durability cannot be negative");
+        if (durability > maxDurability)
+            throw new IllegalArgumentException("Durability cannot be greater than maxDurability");
+        else if (durability < 0)
+            throw new IllegalArgumentException("Durability cannot be negative");
+
         this.value = durability;
 
     }
 
     public void decrease(int amount) {
-        if (amount < 0) throw new IllegalArgumentException("Amount cannot be negative");
-        if ((value - amount) < 0) throw new IllegalArgumentException("Value cannot be negative");
+        if (amount < 0)
+            throw new IllegalArgumentException("Amount cannot be negative");
+        if ((value - amount) < 0)
+            throw new IllegalArgumentException("Value cannot be negative");
+
         this.value -= amount;
     }
 
     public void repair(int amount) {
-        if (amount < 0) throw new IllegalArgumentException("Amount cannot be negative");
-        else if ((this.value + amount) > maxDurability) throw new IllegalArgumentException("Max durability exceeded");
+        if (amount < 0)
+            throw new IllegalArgumentException("Amount cannot be negative");
+        else if ((this.value + amount) > maxDurability)
+            throw new IllegalArgumentException("Max durability exceeded");
+
         this.value += amount;
     }
 }

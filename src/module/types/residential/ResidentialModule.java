@@ -7,7 +7,6 @@ public class ResidentialModule extends Module {
         super(5, "ResidentialModule");
     }
 
-
     public ResidentialModule(Module module) {
         super(module);
     }
