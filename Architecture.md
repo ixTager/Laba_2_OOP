@@ -143,8 +143,16 @@ CommandCenter ..> ModuleEvent
 class CommandCenter {
   - station: Station
   - proxy: EnvironmentProxy
+  - totalDamage: int
+  - destroyedModuleIds: Set<Integer>
+  - pendingRemoval: List<Module>
   + add(module): void
   + remove(module): void
+  + setEnvironment(environment): void
+  + applyEnvironment(tick): void
+  + consumeEnergyForTick(): void
+  + flushDestroyed(): void
+  + printStats(): void
   + interact(object, module): void
   + transferEnergy(source, target, amount): void
   + conductResearch(module, bonus): boolean
@@ -193,19 +201,31 @@ EnvironmentProxy ..> EnvironmentAction
 
 
 interface InteractionStrategy {
-  + apply(module, strength): void
+  + apply(module): void
 }
 
-class ResidentialStrategy
-class EnergyStrategy
-class ResearchStrategy
+class InteractionStrategies {
+  + {static} forModule(module, strength): InteractionStrategy
+}
+
+class ResidentialStrategy {
+  - strength: int
+}
+class EnergyStrategy {
+  - strength: int
+}
+class ResearchStrategy {
+  - strength: int
+}
 
 InteractionStrategy <|.. ResidentialStrategy
 InteractionStrategy <|.. EnergyStrategy
 InteractionStrategy <|.. ResearchStrategy
 
-DeepSpace ..> InteractionStrategy
-SolarStorm ..> InteractionStrategy
+InteractionStrategies ..> InteractionStrategy
+DeepSpace ..> InteractionStrategies
+AsteroidField ..> InteractionStrategies
+SolarStorm ..> InteractionStrategies
 
 
 abstract class ExternalObject {
@@ -259,7 +279,7 @@ EnvironmentProxy реализует интерфейс Environment и высту
 javac -d out $(find src -name "*.java")
 java -cp out Test
 ```
-В ходе тестирования проверены работа фабрик, итератора, Observer, Proxy и Strategy, взаимодействие с внешними объектами, передача энергии между модулями, исследование, ремонт, а также работа станции в окружениях EarthOrbit и DeepSpace. Все демонстрационные сценарии выполнены успешно.
+`Test` выполняет четыре сценария этапа 5 (EarthOrbit со статистикой; DeepSpace через прокси; SolarStorm; CargoContainer) и проверки с итоговым счётом: стратегии по категориям, однократный учёт Destroyed и отложенное удаление, прокси в разных окружениях, операции центра, воспроизводимость SpaceAnomaly, независимые обходы и копирование. При сбое проверки программа завершается с кодом 1. Последний прогон: 42 проверки пройдены, 0 провалено.
 
 ## 4. Вывод
 

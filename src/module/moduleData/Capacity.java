@@ -8,8 +8,10 @@ public class Capacity {
     }
 
     public Capacity(int capacity) {
-        if (capacity >= 0) this.value = capacity;
-        else throw new IllegalArgumentException("Capacity must be a positive integer");
+        if (capacity < 0)
+            throw new IllegalArgumentException("Capacity mustn't be a negative integer");
+
+        this.value = capacity;
     }
 
     public int getValue() {
@@ -17,7 +19,9 @@ public class Capacity {
     }
 
     public void setValue(int capacity) {
-        if (capacity >= 0) this.value = capacity;
-        else throw new IllegalArgumentException("Capacity must be a positive integer");
+        if (capacity < 0)
+            throw new IllegalArgumentException("Capacity mustn't be a negative integer");
+
+        this.value = capacity;
     }
 }

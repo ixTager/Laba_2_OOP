@@ -16,18 +16,19 @@ public class Station implements Iterable<Module> {
         this.modules = new ArrayList<>();
     }
 
-
     public Station(int maxCountModules) {
-        if (maxCountModules <= 0) {
-            throw new IllegalArgumentException("maxCountModules must be greater than 0");
-        }
+        if (maxCountModules <= 0)
+            throw new IllegalArgumentException("Max count of modules must be greater than 0");
+
         this.maxModules = maxCountModules;
         this.modules = new ArrayList<>();
     }
 
     public Station(Station station) {
-        if (station == null) throw new IllegalArgumentException("Station object is null");
-        if (this == station) throw new IllegalArgumentException("Station already exists");
+        if (station == null)
+            throw new IllegalArgumentException("Station object is null");
+        if (this == station)
+            throw new IllegalArgumentException("Station already exists");
 
         this.energyReserve = station.energyReserve;
         this.maxModules = station.maxModules;
@@ -71,20 +72,18 @@ public class Station implements Iterable<Module> {
     }
 
     public void consumeEnergy(int amount) {
-        if (amount < 0) {
+        if (amount < 0)
             throw new IllegalArgumentException("Energy amount cannot be negative");
-        }
 
-        if (amount > energyReserve) {
+        if (amount > energyReserve)
             throw new IllegalArgumentException("Not enough energy");
-        }
 
         energyReserve -= amount;
     }
 
     public void removeByIndex(int index) {
         if (index < 0 || index >= modules.size())
-            throw new IllegalArgumentException("Index is out of range");
+            throw new IllegalArgumentException("Incorrect index");
 
         modules.remove(index);
     }

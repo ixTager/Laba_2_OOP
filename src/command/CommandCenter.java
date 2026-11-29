@@ -1,17 +1,33 @@
 package command;
 
-import enviroment.EnvironmentAction;
-import enviroment.EnvironmentProxy;
+import environment.Environment;
+import environment.EnvironmentAction;
+import environment.EnvironmentProxy;
 import external.ExternalObject;
+import module.ModuleState;
 import module.events.IObserver;
 import module.events.ModuleEvent;
 import module.types.research.ResearchModule;
 import station.Station;
 import module.Module;
 
+import java.util.ArrayList;
+import java.util.LinkedHashSet;
+import java.util.List;
+import java.util.Set;
+
 public class CommandCenter implements IObserver {
     private final Station station;
     private EnvironmentProxy proxy;
+
+    private int totalDamage = 0;
+    private int damageEvents = 0;
+    private int activations = 0;
+    private int moduleEnergyConsumed = 0;
+    private int stationEnergyConsumed = 0;
+    private final Set<Integer> destroyedModuleIds = new LinkedHashSet<>();
+
+    private final List<Module> pendingRemoval = new ArrayList<>();
 
     public CommandCenter(Station station) {
         if (station == null)
@@ -20,12 +36,43 @@ public class CommandCenter implements IObserver {
         this.station = station;
     }
 
+    public int getTotalDamage() {
+        return totalDamage;
+    }
+
+    public int getDamageEvents() {
+        return damageEvents;
+    }
+
+    public int getActivations() {
+        return activations;
+    }
+
+    public int getModuleEnergyConsumed() {
+        return moduleEnergyConsumed;
+    }
+
+    public int getStationEnergyConsumed() {
+        return stationEnergyConsumed;
+    }
+
+    public Set<Integer> getDestroyedModuleIds() {
+        return destroyedModuleIds;
+    }
+
     public Station getStation() {
         return station;
     }
 
     public EnvironmentProxy getProxy() {
         return proxy;
+    }
+
+    public void setEnvironment(Environment environment) {
+        if (environment == null)
+            throw new IllegalArgumentException("Environment cannot be null");
+
+        setEnvironmentProxy(new EnvironmentProxy(environment));
     }
 
     public void setEnvironmentProxy(EnvironmentProxy proxy) {
@@ -57,12 +104,69 @@ public class CommandCenter implements IObserver {
         if (proxy == null)
             throw new IllegalStateException("Environment proxy is not set");
 
-        boolean allowed = proxy.allows(module, action);
+        return proxy.allows(module, action);
+    }
 
-        if (!allowed)
-            System.out.println("Action " + action + " denied for module " + module.getId());
+    public void applyEnvironment(long tick) {
+        if (tick < 0)
+            throw new IllegalArgumentException("Tick cannot be negative");
 
-        return allowed;
+        for (Module module : station) {
+            proxy.applyEffect(module, tick);
+        }
+
+        flushDestroyed();
+
+
+    }
+
+    public void consumeEnergyForTick() {
+        for (Module module : station) {
+            if (module.getState() != ModuleState.ON) continue;
+
+            int base = module.getEnergyConsumption().getValue();
+            int effective = (int) Math.ceil(base * proxy.getConsumptionMultiplier(module));
+
+            if (effective == 0) continue;
+
+            if (effective > station.getEnergyReserve()) {
+                System.out.println(
+                        "Not enough station energy for module " + module.getId() +
+                        " (needs " + effective + ")");
+                continue;
+            }
+
+            station.consumeEnergy(effective);
+            stationEnergyConsumed += effective;
+        }
+    }
+
+    public void flushDestroyed() {
+        List<Module> toRemove = new ArrayList<>(pendingRemoval);
+        pendingRemoval.clear();
+
+        for (Module module : toRemove) {
+            remove(module);
+        }
+    }
+
+    public void printStats() {
+        System.out.println("===== Статистика командного центра =====");
+        System.out.println("Окружение: " + proxy.getName());
+        System.out.println("Модулей на станции: " + station.getStationSize());
+        System.out.println("Энергия станции: " + station.getEnergyReserve());
+        System.out.println("Суммарный урон: " + totalDamage + " (событий: " + damageEvents + ")");
+        System.out.println("Уничтожено модулей: " + destroyedModuleIds.size() + " " + destroyedModuleIds);
+        System.out.println("Активаций: " + activations);
+        System.out.println("Энергия, потраченная модулями: " + moduleEnergyConsumed);
+        System.out.println("Энергия станции, потраченная за такты: " + stationEnergyConsumed);
+        for (Module module : station) {
+            System.out.println(
+                    "#" + module.getId() + " " + module.getType()
+                    + " прочность " + module.getDurability().getValue() + "/" + module.getDurability().getMaxDurability()
+                    + ", эффективность " + module.getEfficiency()
+                    + ", состояние " + module.getState());
+        }
     }
 
     public boolean conductResearch(Module module, int efficiencyBonus) {
@@ -152,6 +256,7 @@ public class CommandCenter implements IObserver {
             throw new IllegalArgumentException("Object or module cannot be null");
 
         object.interact(this, module);
+        flushDestroyed();
     }
 
     @Override
@@ -160,5 +265,21 @@ public class CommandCenter implements IObserver {
                 event.getType(),
                 event.getModuleId(),
                 event.getAmount());
+
+        switch (event.getType()) {
+            case DAMAGED -> {
+                totalDamage += event.getAmount();
+                damageEvents++;
+            }
+            case DESTROYED -> {
+                if (destroyedModuleIds.add(event.getModuleId())) {
+                    Module module = station.findById(event.getModuleId());
+                    if (module != null) pendingRemoval.add(module);
+                }
+            }
+            case ACTIVATED -> activations++;
+            case ENERGY_CONSUMED -> moduleEnergyConsumed += event.getAmount();
+            case ENERGY_RECEIVED -> {}
+        }
     }
 }

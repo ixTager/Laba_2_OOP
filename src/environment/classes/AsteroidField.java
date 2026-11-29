@@ -1,8 +1,9 @@
-package enviroment.classes;
+package environment.classes;
 
-import enviroment.Environment;
-import enviroment.EnvironmentAction;
+import environment.Environment;
+import environment.EnvironmentAction;
 import module.Module;
+import strategy.InteractionStrategies;
 
 public class AsteroidField implements Environment {
     private static final int DAMAGE_AMOUNT = 2;
@@ -44,6 +45,6 @@ public class AsteroidField implements Environment {
             throw new IllegalArgumentException("Tick cannot be negative");
         }
 
-        module.takeDamage(DAMAGE_AMOUNT);
+        InteractionStrategies.forModule(module, DAMAGE_AMOUNT).apply(module);
     }
 }

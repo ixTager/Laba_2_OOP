@@ -1,4 +1,4 @@
-package enviroment;
+package environment;
 
 public enum EnvironmentAction {
     APPLY_EFFECT,

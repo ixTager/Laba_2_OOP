@@ -23,9 +23,11 @@ public abstract class Module implements IObservable {
     private final List<IObserver> IObservers = new ArrayList<>();
 
     private static int nextId = 0;
+    private final static int MAX_EFFICIENCY = 100;
 
     public Module(int efficiency, String name) {
-        if (!checkValidEfficiency(efficiency)) throw new IllegalArgumentException("Invalid efficiency");
+        if (!checkValidEfficiency(efficiency))
+            throw new IllegalArgumentException("Invalid efficiency");
 
         this.id = ++nextId;
         this.name = name;
@@ -64,7 +66,7 @@ public abstract class Module implements IObservable {
     }
 
     public boolean checkValidEfficiency(int efficiency) {
-        return efficiency >= 0 && efficiency <= 100;
+        return efficiency >= 0 && efficiency <= MAX_EFFICIENCY;
     }
 
     public int getId() {

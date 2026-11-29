@@ -16,7 +16,7 @@ public class StationIterator implements Iterator<Module> {
 
     public StationIterator(List<Module> modules) {
         if (modules == null) throw new IllegalArgumentException("Modules cannot be null");
-        this.modules = modules;
+        this.modules = new ArrayList<>(modules);
     }
 
     @Override

@@ -10,11 +10,11 @@ public class Durability {
     }
 
     public Durability(int durability) {
-        if (durability > 0) {
-            this.value = durability;
-            this.maxDurability = durability;
-        }
-        else throw new IllegalArgumentException("Durability cannot be negative");
+        if (durability <= 0)
+            throw new IllegalArgumentException("Durability must be a positive integer");
+
+        this.value = durability;
+        this.maxDurability = durability;
     }
 
     public int getValue() {
@@ -28,7 +28,7 @@ public class Durability {
     public void setValue(int durability) {
         if (durability > maxDurability)
             throw new IllegalArgumentException("Durability cannot be greater than maxDurability");
-        else if (durability < 0)
+        if (durability < 0)
             throw new IllegalArgumentException("Durability cannot be negative");
 
         this.value = durability;

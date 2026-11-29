@@ -13,6 +13,8 @@ public class MeteorShower extends ExternalObject {
     public void interact(CommandCenter center, Module module) {
         if (center == null)
             throw new IllegalArgumentException("CommandCenter cannot be null");
+        if (module == null)
+            throw new IllegalArgumentException("Module cannot be null");
 
         System.out.println("Meteor Shower affect to station");
 

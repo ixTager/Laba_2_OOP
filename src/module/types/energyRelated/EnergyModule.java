@@ -11,8 +11,8 @@ public class EnergyModule extends Module {
         super(2,
                 "EnergyModule",
                 ModuleState.ON,
-                new Durability(),
-                new EnergyConsumption(),
+                new Durability(12),
+                new EnergyConsumption(1),
                 new Capacity(100));
     }
 

@@ -1,4 +1,4 @@
-package enviroment;
+package environment;
 
 import module.Module;
 
@@ -19,6 +19,9 @@ public class EnvironmentProxy implements Environment {
 
     @Override
     public double getConsumptionMultiplier(Module module) {
+        if (module == null)
+            throw new IllegalArgumentException("Module cannot be null");
+
         return environment.getConsumptionMultiplier(module);
     }
 
@@ -33,6 +36,9 @@ public class EnvironmentProxy implements Environment {
     public void applyEffect(Module module, long tick) {
         if (module == null)
             throw new IllegalArgumentException("Module cannot be null");
+        if (tick < 0)
+            throw new IllegalArgumentException("Tick cannot be negative");
+
         if (!(allows(module, EnvironmentAction.APPLY_EFFECT))) {
             System.out.println("Environment effect denied for module " + module.getId());
             return;

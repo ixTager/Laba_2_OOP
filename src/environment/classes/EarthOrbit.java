@@ -1,7 +1,7 @@
-package enviroment.classes;
+package environment.classes;
 
-import enviroment.Environment;
-import enviroment.EnvironmentAction;
+import environment.Environment;
+import environment.EnvironmentAction;
 import module.Module;
 
 public class EarthOrbit implements Environment {

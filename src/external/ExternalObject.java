@@ -8,7 +8,7 @@ public abstract class ExternalObject {
     private final int strength;
 
     public ExternalObject(String type, int strength) {
-        if (type.isBlank() || type == null)
+        if (type == null || type.isBlank())
             throw new IllegalArgumentException("Type cannot be null or blank");
 
         if (strength < 0)
