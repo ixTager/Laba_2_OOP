@@ -65,7 +65,7 @@ public class DeepSpace implements Environment {
         }
 
         if (tick > 0 && tick % DAMAGE_INTERVAL == 0) {
-            getStrategy(module).apply(module);
+            getStrategy(module).apply(module,1 );
         }
     }
 }

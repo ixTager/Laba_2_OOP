@@ -7,10 +7,10 @@ import strategy.InteractionStrategy;
 public class EnergyStrategy implements InteractionStrategy {
 
     @Override
-    public void apply(Module module) {
+    public void apply(Module module, int strength) {
         if (!(module instanceof EnergyModule))
             throw new IllegalArgumentException("Module is not a EnergyModule");
 
-        module.takeDamage(2);
+        module.takeDamage(strength);
     }
 }

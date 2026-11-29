@@ -8,6 +8,7 @@ import module.Module;
 
 public class Station implements Iterable<Module> {
     private final int maxModules;
+    private int energyReserve = 0;
     private List<Module> modules;
 
     public Station() {
@@ -28,6 +29,7 @@ public class Station implements Iterable<Module> {
         if (station == null) throw new IllegalArgumentException("Station object is null");
         if (this == station) throw new IllegalArgumentException("Station already exists");
 
+        this.energyReserve = station.energyReserve;
         this.maxModules = station.maxModules;
         this.modules = new ArrayList<>();
         if (station.modules != null) {
@@ -36,6 +38,14 @@ public class Station implements Iterable<Module> {
             }
         }
         else this.modules = new ArrayList<>();
+    }
+
+    public int getStationSize() {
+        return modules.size();
+    }
+
+    public int getEnergyReserve() {
+        return energyReserve;
     }
 
     public Module findById(int id) {
@@ -48,12 +58,34 @@ public class Station implements Iterable<Module> {
     public void addModule(Module module) {
         if (modules.size() >= maxModules)
             throw new IllegalArgumentException("Maximum number of modules exceeded");
+
         modules.add(module);
+    }
+
+    public void addEnergy(int amount) {
+        if (amount < 0) {
+            throw new IllegalArgumentException("Energy amount cannot be negative");
+        }
+
+        energyReserve += amount;
+    }
+
+    public void consumeEnergy(int amount) {
+        if (amount < 0) {
+            throw new IllegalArgumentException("Energy amount cannot be negative");
+        }
+
+        if (amount > energyReserve) {
+            throw new IllegalArgumentException("Not enough energy");
+        }
+
+        energyReserve -= amount;
     }
 
     public void removeByIndex(int index) {
         if (index < 0 || index >= modules.size())
             throw new IllegalArgumentException("Index is out of range");
+
         modules.remove(index);
     }
 
@@ -79,6 +111,7 @@ public class Station implements Iterable<Module> {
             throw new IllegalArgumentException("Max modules exceeded");
 
         modules.addAll(station.modules);
+
         station.modules.clear();
     }
 

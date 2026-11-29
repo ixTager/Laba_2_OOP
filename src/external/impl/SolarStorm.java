@@ -28,13 +28,13 @@ public class SolarStorm extends ExternalObject {
             throw new NullPointerException("Module is null");
 
         if (module instanceof ResidentialModule) {
-            residentialStrategy.apply(module);
+            residentialStrategy.apply(module, getStrength());
         }
         else if (module instanceof EnergyModule) {
-            energyStrategy.apply(module);
+            energyStrategy.apply(module, getStrength());
         }
         else if (module instanceof ResearchModule) {
-            researchStrategy.apply(module);
+            researchStrategy.apply(module, getStrength());
         }
         else throw new IllegalArgumentException("Unknown module category");
 

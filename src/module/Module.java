@@ -1,7 +1,7 @@
 package module;
 
-import module.events.Observable;
-import module.events.Observer;
+import module.events.IObservable;
+import module.events.IObserver;
 import module.events.ModuleEvent;
 import module.events.ModuleEventType;
 import module.moduleData.Capacity;
@@ -11,15 +11,16 @@ import module.moduleData.EnergyConsumption;
 import java.util.ArrayList;
 import java.util.List;
 
-public abstract class Module implements Observable {
+public abstract class Module implements IObservable {
     private int id;
     private String name;
     private int efficiency;
+    private int energyReserve;
     private ModuleState state;
     private Durability durability;
     private EnergyConsumption energyConsumption;
     private Capacity capacity;
-    private final List<Observer> observers = new ArrayList<>();
+    private final List<IObserver> IObservers = new ArrayList<>();
 
     private static int nextId = 0;
 
@@ -29,6 +30,7 @@ public abstract class Module implements Observable {
         this.id = ++nextId;
         this.name = name;
         this.efficiency = efficiency;
+        this.energyReserve = 0;
         this.state = ModuleState.ON;
         this.durability = new Durability();
         this.energyConsumption = new EnergyConsumption();
@@ -43,6 +45,7 @@ public abstract class Module implements Observable {
         this.id = ++nextId;
         this.name = name;
         this.efficiency = efficiency;
+        this.energyReserve = 0;
         this.state = state;
         this.durability = new Durability(durability.getValue());
         this.energyConsumption = new EnergyConsumption(energyConsumption.getValue());
@@ -53,6 +56,7 @@ public abstract class Module implements Observable {
         this.id = ++nextId;
         this.name = module.name;
         this.efficiency = module.efficiency;
+        this.energyReserve = module.energyReserve;
         this.state = module.state;
         this.durability = new Durability(module.durability.getValue());
         this.energyConsumption = new EnergyConsumption(module.energyConsumption.getValue());
@@ -91,6 +95,32 @@ public abstract class Module implements Observable {
         return this.capacity;
     }
 
+    public int getEnergyReserve() {
+        return energyReserve;
+    }
+
+    public void addEnergy(int amount) {
+        if (amount < 0)
+            throw new IllegalArgumentException("Amount cannot be negative");
+
+        if ((energyReserve + amount) > capacity.getValue())
+            throw new IllegalArgumentException("Module energy capacity exceeded");
+
+        energyReserve += amount;
+        emitEvent(ModuleEventType.ENERGY_RECEIVED, amount);
+    }
+
+    public void consumeEnergy(int amount) {
+        if (amount < 0)
+            throw new IllegalArgumentException("Amount cannot be negative");
+
+        if (amount > energyReserve)
+            throw new IllegalArgumentException("Not enough module energy");
+
+        energyReserve -= amount;
+        emitEvent(ModuleEventType.ENERGY_CONSUMED, amount);
+    }
+
     public abstract Module clone();
 
     public abstract String getType();
@@ -127,6 +157,15 @@ public abstract class Module implements Observable {
         }
     }
 
+    public void changeEfficiency(int delta) {
+        int newEfficiency = efficiency + delta;
+
+        if (newEfficiency < 0)
+            throw new IllegalArgumentException("Efficiency cannot be negative");
+
+        efficiency = newEfficiency;
+    }
+
     public void setState(ModuleState state) {
         if (state == null) throw new IllegalArgumentException("ModuleState cannot be null");
         this.state = state;
@@ -138,21 +177,21 @@ public abstract class Module implements Observable {
     }
 
     @Override
-    public void subscribe(Observer observer) {
-        if (observer != null && !observers.contains(observer)) {
-            observers.add(observer);
+    public void subscribe(IObserver observer) {
+        if (observer != null && !IObservers.contains(observer)) {
+            IObservers.add(observer);
         }
     }
 
     @Override
-    public void unsubscribe(Observer observer) {
-        observers.remove(observer);
+    public void unsubscribe(IObserver observer) {
+        IObservers.remove(observer);
     }
 
     @Override
     public void notifyObservers(ModuleEvent event) {
-        for (Observer observer : new ArrayList<>(observers)) {
-            observer.onModuleEvent(event);
+        for (IObserver IObserver : new ArrayList<>(IObservers)) {
+            IObserver.onModuleEvent(event);
         }
     }
 }

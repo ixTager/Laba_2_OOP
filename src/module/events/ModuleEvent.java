@@ -6,12 +6,12 @@ public class ModuleEvent {
     private final ModuleEventType type;
     private final Instant timestamp;
     private final int moduleId;
-    private final int damage;
+    private final int amount;
 
-    public ModuleEvent(ModuleEventType type, int moduleId, int damage) {
+    public ModuleEvent(ModuleEventType type, int moduleId, int amount) {
         this.type = type;
         this.moduleId = moduleId;
-        this.damage = damage;
+        this.amount = amount;
         this.timestamp = Instant.now();
     }
 
@@ -23,8 +23,8 @@ public class ModuleEvent {
         return moduleId;
     }
 
-    public int getDamage() {
-        return damage;
+    public int getAmount() {
+        return amount;
     }
 
     public Instant getTimestamp() {

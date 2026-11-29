@@ -3,5 +3,5 @@ package strategy;
 import module.Module;
 
 public interface InteractionStrategy {
-    void apply(Module module);
+    void apply(Module module, int strength);
 }
