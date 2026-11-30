@@ -117,7 +117,6 @@ public class CommandCenter implements IObserver {
 
         flushDestroyed();
 
-
     }
 
     public void consumeEnergyForTick() {
@@ -130,9 +129,8 @@ public class CommandCenter implements IObserver {
             if (effective == 0) continue;
 
             if (effective > station.getEnergyReserve()) {
-                System.out.println(
-                        "Not enough station energy for module " + module.getId() +
-                        " (needs " + effective + ")");
+                System.out.println("Not enough station energy for module " + module.getId()
+                        + " (needs " + effective + ")");
                 continue;
             }
 
@@ -151,7 +149,7 @@ public class CommandCenter implements IObserver {
     }
 
     public void printStats() {
-        System.out.println("===== Статистика командного центра =====");
+        System.out.println("Статистика командного центра");
         System.out.println("Окружение: " + proxy.getName());
         System.out.println("Модулей на станции: " + station.getStationSize());
         System.out.println("Энергия станции: " + station.getEnergyReserve());

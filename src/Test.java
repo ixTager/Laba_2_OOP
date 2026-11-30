@@ -23,7 +23,7 @@ public class Test {
 
     // Сценарий 1: командный центр, модули, EarthOrbit, статистика
     public void firstScript() {
-        System.out.println("\n===== Сценарий 1: CommandCenter + EarthOrbit =====");
+        System.out.println("\n===== Сценарий 1 =====");
 
         Station station = new Station(6);
         CommandCenter center = new CommandCenter(station);
@@ -69,7 +69,7 @@ public class Test {
 
     // Сценарий 2: DeepSpace через EnvironmentProxy, уведомления в CommandCenter
     public void secondScript() {
-        System.out.println("\n===== Сценарий 2: DeepSpace через EnvironmentProxy =====");
+        System.out.println("\n===== Сценарий 2 =====");
 
         Station station = new Station(5);
         CommandCenter center = new CommandCenter(station);
@@ -118,7 +118,7 @@ public class Test {
 
     // Сценарий 3: SolarStorm
     public void thirdScript() {
-        System.out.println("\n===== Сценарий 3: SolarStorm =====");
+        System.out.println("\n===== Сценарий 3 =====");
 
         Station station = new Station(5);
         CommandCenter center = new CommandCenter(station);
@@ -154,7 +154,7 @@ public class Test {
 
     // Сценарий 4: CargoContainer
     public void fourthScript() {
-        System.out.println("\n===== Сценарий 4: CargoContainer =====");
+        System.out.println("\n===== Сценарий 4 =====");
 
         Station station = new Station(5);
         CommandCenter center = new CommandCenter(station);
